@@ -288,7 +288,7 @@ local Version = Create("TextLabel", {
     Size = UDim2.new(1, -28, 0, 16),
     Position = UDim2.fromOffset(16, 42),
     BackgroundTransparency = 1,
-    Text = "utility panel  •  v3",
+    Text = "utility panel  •  v3.1",
     TextColor3 = COLORS.Dim,
     TextSize = 9,
     Font = Enum.Font.GothamMedium,
@@ -1335,7 +1335,7 @@ end)
 --============================================================
 
 local HatchInfoCard = CreateCard(HatchPage, 162, 1)
-CreateSectionHeader(HatchInfoCard, "Fantasy Egg", "Automatic egg opening using the Hatch remote")
+CreateSectionHeader(HatchInfoCard, "Sakura Egg", "Automatic egg opening using the Hatch remote")
 
 local EggNameLabel = Create("TextLabel", {
     Size = UDim2.new(1, -24, 0, 38),
