@@ -16,8 +16,8 @@ local PreviewAura = Remotes:WaitForChild("PreviewAura")
 local ConfirmAura = Remotes:WaitForChild("ConfirmAura")
 local Hatch = Remotes:WaitForChild("Hatch")
 
-local POSITION_1 = Vector3.new(2072.2900390625, 6.013730049133301, 5918.37890625)
-local POSITION_2 = Vector3.new(2072.68115234375, 6.74435567855835, 5913.458984375)
+local POSITION_1 = Vector3.new(2074, 5, 6725)
+local POSITION_2 = Vector3.new(2074, 8, 6710)
 
 local Auras = {
     "Dust",
@@ -288,7 +288,7 @@ local Version = Create("TextLabel", {
     Size = UDim2.new(1, -28, 0, 16),
     Position = UDim2.fromOffset(16, 42),
     BackgroundTransparency = 1,
-    Text = "utility panel  •  v3",
+    Text = "utility panel  •  v3.1",
     TextColor3 = COLORS.Dim,
     TextSize = 9,
     Font = Enum.Font.GothamMedium,
@@ -1561,7 +1561,7 @@ local PositionOneLabel = Create("TextLabel", {
     Position = UDim2.fromOffset(12, 58),
     BackgroundColor3 = COLORS.Background,
     BorderSizePixel = 0,
-    Text = "POINT A\n2072.290  /  6.014  /  5918.379",
+    Text = "POINT A\n2074  /  5  /  6725",
     TextColor3 = COLORS.Muted,
     TextSize = 9,
     Font = Enum.Font.Code,
@@ -1576,7 +1576,7 @@ local PositionTwoLabel = Create("TextLabel", {
     Position = UDim2.fromOffset(12, 112),
     BackgroundColor3 = COLORS.Background,
     BorderSizePixel = 0,
-    Text = "POINT B\n2072.681  /  6.744  /  5913.459",
+    Text = "POINT B\n2074  /  8  /  6710",
     TextColor3 = COLORS.Muted,
     TextSize = 9,
     Font = Enum.Font.Code,
