@@ -54,7 +54,7 @@ local MaxHistory = 5
 local TeleportRunning = false
 local TeleportDelay = 1
 
-local HATCH_EGG = "Fantasy Egg"
+local HATCH_EGG = "Sakura Egg"
 local HatchMode = "Three"
 local AutoHatching = false
 local HatchCount = 0
@@ -288,7 +288,7 @@ local Version = Create("TextLabel", {
     Size = UDim2.new(1, -28, 0, 16),
     Position = UDim2.fromOffset(16, 42),
     BackgroundTransparency = 1,
-    Text = "utility panel  •  v3.1",
+    Text = "utility panel  •  v3",
     TextColor3 = COLORS.Dim,
     TextSize = 9,
     Font = Enum.Font.GothamMedium,
@@ -742,7 +742,7 @@ local function SetTab(id)
         PageSubtitle.Text = "Set mining power and visual preferences"
     elseif id == "Hatch" then
         PageTitle.Text = "Auto Hatch"
-        PageSubtitle.Text = "Automatically open Fantasy Egg"
+        PageSubtitle.Text = "Automatically open Sakura Egg"
     else
         PageTitle.Text = "Teleport Loop"
         PageSubtitle.Text = "Cycle between saved positions"
@@ -1561,7 +1561,7 @@ local PositionOneLabel = Create("TextLabel", {
     Position = UDim2.fromOffset(12, 58),
     BackgroundColor3 = COLORS.Background,
     BorderSizePixel = 0,
-    Text = "POINT A\n2074  /  5  /  6725",
+    Text = "POINT A\n2072.290  /  6.014  /  5918.379",
     TextColor3 = COLORS.Muted,
     TextSize = 9,
     Font = Enum.Font.Code,
@@ -1576,7 +1576,7 @@ local PositionTwoLabel = Create("TextLabel", {
     Position = UDim2.fromOffset(12, 112),
     BackgroundColor3 = COLORS.Background,
     BorderSizePixel = 0,
-    Text = "POINT B\n2074  /  8  /  6710",
+    Text = "POINT B\n2072.681  /  6.744  /  5913.459",
     TextColor3 = COLORS.Muted,
     TextSize = 9,
     Font = Enum.Font.Code,
