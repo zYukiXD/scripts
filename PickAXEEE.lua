@@ -78,33 +78,36 @@ local OriginalPower = tonumber(Player:GetAttribute("Power")) or 0
 local DesiredPower = OriginalPower > 0 and OriginalPower or 13020
 local HideDamagePopups = false
 
-local MIN_SIZE = Vector2.new(610, 390)
-local MAX_SIZE = Vector2.new(1100, 760)
-local DEFAULT_SIZE = Vector2.new(720, 470)
+local MIN_SIZE = Vector2.new(720, 460)
+local MAX_SIZE = Vector2.new(1180, 820)
+local DEFAULT_SIZE = Vector2.new(840, 540)
 
 --============================================================
 -- THEME
 --============================================================
 
 local COLORS = {
-    Background = Color3.fromRGB(10, 9, 15),
-    Surface = Color3.fromRGB(15, 13, 22),
-    Surface2 = Color3.fromRGB(20, 17, 29),
-    Surface3 = Color3.fromRGB(27, 22, 38),
-    Border = Color3.fromRGB(64, 51, 85),
+    Background = Color3.fromRGB(8, 9, 13),
+    Surface = Color3.fromRGB(12, 13, 19),
+    Surface2 = Color3.fromRGB(17, 18, 26),
+    Surface3 = Color3.fromRGB(23, 24, 34),
+    SurfaceHover = Color3.fromRGB(29, 30, 42),
+    Border = Color3.fromRGB(46, 48, 65),
+    BorderSoft = Color3.fromRGB(34, 36, 49),
 
-    Purple = Color3.fromRGB(137, 86, 255),
-    PurpleLight = Color3.fromRGB(190, 132, 255),
-    Pink = Color3.fromRGB(229, 105, 255),
-    Blue = Color3.fromRGB(93, 143, 255),
+    Purple = Color3.fromRGB(124, 92, 255),
+    PurpleLight = Color3.fromRGB(174, 151, 255),
+    Pink = Color3.fromRGB(203, 113, 255),
+    Blue = Color3.fromRGB(92, 145, 255),
+    Cyan = Color3.fromRGB(104, 211, 255),
 
-    Text = Color3.fromRGB(244, 242, 248),
-    Muted = Color3.fromRGB(145, 138, 163),
-    Dim = Color3.fromRGB(89, 82, 104),
+    Text = Color3.fromRGB(246, 247, 251),
+    Muted = Color3.fromRGB(157, 160, 178),
+    Dim = Color3.fromRGB(93, 96, 115),
 
-    Green = Color3.fromRGB(108, 230, 157),
-    Red = Color3.fromRGB(255, 105, 128),
-    Yellow = Color3.fromRGB(250, 203, 100)
+    Green = Color3.fromRGB(102, 229, 161),
+    Red = Color3.fromRGB(255, 104, 128),
+    Yellow = Color3.fromRGB(247, 201, 98)
 }
 
 --============================================================
@@ -208,8 +211,21 @@ local ScreenGui = Create("ScreenGui", {
     ResetOnSpawn = false,
     IgnoreGuiInset = false,
     ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+    DisplayOrder = 999,
     Parent = PlayerGui
 })
+
+local Shadow = Create("Frame", {
+    Name = "Shadow",
+    Size = UDim2.fromOffset(DEFAULT_SIZE.X + 18, DEFAULT_SIZE.Y + 18),
+    Position = UDim2.new(0.5, -(DEFAULT_SIZE.X + 18) / 2, 0.5, -(DEFAULT_SIZE.Y + 18) / 2 + 7),
+    BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+    BackgroundTransparency = 0.48,
+    BorderSizePixel = 0,
+    ZIndex = 0,
+    Parent = ScreenGui
+})
+Corner(Shadow, 22)
 
 local Main = Create("Frame", {
     Name = "Main",
@@ -218,144 +234,233 @@ local Main = Create("Frame", {
     BackgroundColor3 = COLORS.Background,
     BorderSizePixel = 0,
     ClipsDescendants = true,
+    ZIndex = 1,
     Parent = ScreenGui
 })
 
-Corner(Main, 14)
+Corner(Main, 18)
 
 local SizeConstraint = Instance.new("UISizeConstraint")
 SizeConstraint.MinSize = MIN_SIZE
 SizeConstraint.MaxSize = MAX_SIZE
 SizeConstraint.Parent = Main
 
-local MainStroke = Stroke(Main, COLORS.Purple, 0.30, 1)
+local MainStroke = Stroke(Main, COLORS.Border, 0.12, 1)
 local MainGradient = Instance.new("UIGradient")
 MainGradient.Color = ColorSequence.new({
     ColorSequenceKeypoint.new(0.00, COLORS.Purple),
-    ColorSequenceKeypoint.new(0.34, COLORS.Pink),
+    ColorSequenceKeypoint.new(0.36, COLORS.Pink),
     ColorSequenceKeypoint.new(0.68, COLORS.Blue),
     ColorSequenceKeypoint.new(1.00, COLORS.Purple)
 })
+MainGradient.Transparency = NumberSequence.new({
+    NumberSequenceKeypoint.new(0.00, 0.18),
+    NumberSequenceKeypoint.new(0.50, 0.58),
+    NumberSequenceKeypoint.new(1.00, 0.18)
+})
 MainGradient.Parent = MainStroke
+
+local BackgroundGradient = Instance.new("UIGradient")
+BackgroundGradient.Rotation = 110
+BackgroundGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0.00, Color3.fromRGB(13, 14, 21)),
+    ColorSequenceKeypoint.new(0.48, Color3.fromRGB(8, 9, 13)),
+    ColorSequenceKeypoint.new(1.00, Color3.fromRGB(12, 10, 18))
+})
+BackgroundGradient.Parent = Main
 
 local Body = Create("Frame", {
     Name = "Body",
     Size = UDim2.fromScale(1, 1),
     BackgroundTransparency = 1,
+    ZIndex = 2,
     Parent = Main
 })
+
+local function SyncShadow()
+    if not Shadow or not Main then
+        return
+    end
+
+    Shadow.Position = UDim2.new(
+        Main.Position.X.Scale,
+        Main.Position.X.Offset - 9,
+        Main.Position.Y.Scale,
+        Main.Position.Y.Offset - 2
+    )
+    Shadow.Size = UDim2.new(
+        Main.Size.X.Scale,
+        Main.Size.X.Offset + 18,
+        Main.Size.Y.Scale,
+        Main.Size.Y.Offset + 18
+    )
+end
+
+Main:GetPropertyChangedSignal("Position"):Connect(SyncShadow)
+Main:GetPropertyChangedSignal("Size"):Connect(SyncShadow)
+SyncShadow()
 
 --============================================================
 -- SIDEBAR
 --============================================================
 
-local SIDEBAR_WIDTH = 182
+local SIDEBAR_WIDTH = 208
 
 local Sidebar = Create("Frame", {
     Name = "Sidebar",
     Size = UDim2.new(0, SIDEBAR_WIDTH, 1, 0),
     BackgroundColor3 = COLORS.Surface,
     BorderSizePixel = 0,
+    ZIndex = 2,
     Parent = Body
 })
 
+local SidebarGradient = Instance.new("UIGradient")
+SidebarGradient.Rotation = 90
+SidebarGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(16, 16, 24)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(11, 12, 18))
+})
+SidebarGradient.Parent = Sidebar
+
 local SidebarDivider = Create("Frame", {
-    Size = UDim2.new(0, 1, 1, 0),
-    Position = UDim2.new(1, -1, 0, 0),
-    BackgroundColor3 = COLORS.Border,
-    BackgroundTransparency = 0.45,
+    Size = UDim2.new(0, 1, 1, -28),
+    Position = UDim2.new(1, -1, 0, 14),
+    BackgroundColor3 = COLORS.BorderSoft,
+    BackgroundTransparency = 0.18,
     BorderSizePixel = 0,
+    ZIndex = 3,
     Parent = Sidebar
 })
 
-local SidebarGlow = Create("Frame", {
-    Size = UDim2.fromOffset(160, 160),
-    Position = UDim2.fromOffset(-70, -40),
-    BackgroundColor3 = COLORS.Purple,
-    BackgroundTransparency = 0.95,
+local BrandMark = Create("Frame", {
+    Size = UDim2.fromOffset(38, 38),
+    Position = UDim2.fromOffset(16, 16),
+    BackgroundColor3 = COLORS.Surface3,
     BorderSizePixel = 0,
+    ZIndex = 3,
     Parent = Sidebar
 })
-Corner(SidebarGlow, 999)
+Corner(BrandMark, 11)
+local BrandStroke = Stroke(BrandMark, COLORS.Purple, 0.32, 1)
+
+local BrandGlow = Instance.new("UIGradient")
+BrandGlow.Rotation = 45
+BrandGlow.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, COLORS.Purple),
+    ColorSequenceKeypoint.new(1, COLORS.Blue)
+})
+BrandGlow.Transparency = NumberSequence.new({
+    NumberSequenceKeypoint.new(0, 0.28),
+    NumberSequenceKeypoint.new(1, 0.72)
+})
+BrandGlow.Parent = BrandMark
+
+Create("TextLabel", {
+    Size = UDim2.fromScale(1, 1),
+    BackgroundTransparency = 1,
+    Text = "P",
+    TextColor3 = COLORS.Text,
+    TextSize = 17,
+    Font = Enum.Font.GothamBold,
+    ZIndex = 4,
+    Parent = BrandMark
+})
 
 local Logo = Create("TextLabel", {
-    Size = UDim2.new(1, -28, 0, 28),
-    Position = UDim2.fromOffset(16, 16),
+    Size = UDim2.new(1, -74, 0, 22),
+    Position = UDim2.fromOffset(64, 16),
     BackgroundTransparency = 1,
     Text = "PRISMATIC",
     TextColor3 = COLORS.Text,
-    TextSize = 18,
+    TextSize = 15,
     Font = Enum.Font.GothamBold,
     TextXAlignment = Enum.TextXAlignment.Left,
+    ZIndex = 3,
     Parent = Sidebar
 })
 
-local LogoGradient = Instance.new("UIGradient")
-LogoGradient.Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0, COLORS.PurpleLight),
-    ColorSequenceKeypoint.new(0.5, COLORS.Pink),
-    ColorSequenceKeypoint.new(1, COLORS.Blue)
-})
-LogoGradient.Parent = Logo
-
 local Version = Create("TextLabel", {
-    Size = UDim2.new(1, -28, 0, 16),
-    Position = UDim2.fromOffset(16, 42),
+    Size = UDim2.new(1, -74, 0, 16),
+    Position = UDim2.fromOffset(64, 38),
     BackgroundTransparency = 1,
-    Text = "utility panel  •  v3.3",
+    Text = "utility suite  •  v3.4",
     TextColor3 = COLORS.Dim,
     TextSize = 9,
     Font = Enum.Font.GothamMedium,
     TextXAlignment = Enum.TextXAlignment.Left,
+    ZIndex = 3,
     Parent = Sidebar
 })
 
 local NavCaption = Create("TextLabel", {
-    Size = UDim2.new(1, -28, 0, 16),
-    Position = UDim2.fromOffset(16, 78),
+    Size = UDim2.new(1, -32, 0, 16),
+    Position = UDim2.fromOffset(16, 82),
     BackgroundTransparency = 1,
-    Text = "NAVIGATION",
+    Text = "WORKSPACE",
     TextColor3 = COLORS.Dim,
     TextSize = 9,
     Font = Enum.Font.GothamBold,
     TextXAlignment = Enum.TextXAlignment.Left,
+    ZIndex = 3,
     Parent = Sidebar
 })
 
 local NavigationShell = Create("Frame", {
-    Size = UDim2.new(1, -20, 0, 210),
-    Position = UDim2.fromOffset(10, 100),
-    BackgroundColor3 = COLORS.Surface2,
+    Size = UDim2.new(1, -24, 0, 214),
+    Position = UDim2.fromOffset(12, 103),
+    BackgroundTransparency = 1,
     BorderSizePixel = 0,
+    ZIndex = 3,
     Parent = Sidebar
 })
-Corner(NavigationShell, 12)
-Stroke(NavigationShell, COLORS.Border, 0.55, 1)
 
 local Navigation = Create("Frame", {
-    Size = UDim2.new(1, -12, 1, -12),
-    Position = UDim2.fromOffset(6, 6),
+    Size = UDim2.fromScale(1, 1),
     BackgroundTransparency = 1,
+    ZIndex = 3,
     Parent = NavigationShell
 })
 
 local NavLayout = Instance.new("UIListLayout")
 NavLayout.FillDirection = Enum.FillDirection.Vertical
-NavLayout.Padding = UDim.new(0, 8)
+NavLayout.Padding = UDim.new(0, 7)
 NavLayout.SortOrder = Enum.SortOrder.LayoutOrder
 NavLayout.Parent = Navigation
 
+local FooterCard = Create("Frame", {
+    Size = UDim2.new(1, -24, 0, 54),
+    Position = UDim2.new(0, 12, 1, -66),
+    BackgroundColor3 = COLORS.Surface2,
+    BorderSizePixel = 0,
+    ZIndex = 3,
+    Parent = Sidebar
+})
+Corner(FooterCard, 12)
+Stroke(FooterCard, COLORS.BorderSoft, 0.28, 1)
+
+local FooterDot = Create("Frame", {
+    Size = UDim2.fromOffset(7, 7),
+    Position = UDim2.fromOffset(13, 14),
+    BackgroundColor3 = COLORS.Green,
+    BorderSizePixel = 0,
+    ZIndex = 4,
+    Parent = FooterCard
+})
+Corner(FooterDot, 999)
+
 local Footer = Create("TextLabel", {
-    Size = UDim2.new(1, -24, 0, 46),
-    Position = UDim2.new(0, 12, 1, -58),
+    Size = UDim2.new(1, -34, 1, -12),
+    Position = UDim2.fromOffset(28, 6),
     BackgroundTransparency = 1,
-    Text = "RIGHT SHIFT\nhide / show",
-    TextColor3 = COLORS.Dim,
+    Text = "Ready\nRight Shift  •  hide / show",
+    TextColor3 = COLORS.Muted,
     TextSize = 9,
     Font = Enum.Font.GothamMedium,
     TextXAlignment = Enum.TextXAlignment.Left,
-    TextYAlignment = Enum.TextYAlignment.Bottom,
-    Parent = Sidebar
+    TextYAlignment = Enum.TextYAlignment.Center,
+    ZIndex = 4,
+    Parent = FooterCard
 })
 
 --============================================================
@@ -367,75 +472,128 @@ local Content = Create("Frame", {
     Size = UDim2.new(1, -SIDEBAR_WIDTH, 1, 0),
     Position = UDim2.fromOffset(SIDEBAR_WIDTH, 0),
     BackgroundTransparency = 1,
+    ZIndex = 2,
     Parent = Body
 })
 
 local Header = Create("Frame", {
     Name = "Header",
-    Size = UDim2.new(1, 0, 0, 66),
+    Size = UDim2.new(1, 0, 0, 78),
     BackgroundTransparency = 1,
+    ZIndex = 3,
     Parent = Content
 })
 
 local PageTitle = Create("TextLabel", {
-    Size = UDim2.new(1, -115, 0, 25),
-    Position = UDim2.fromOffset(20, 12),
+    Size = UDim2.new(1, -210, 0, 26),
+    Position = UDim2.fromOffset(22, 15),
     BackgroundTransparency = 1,
     Text = "Aura Roll",
     TextColor3 = COLORS.Text,
-    TextSize = 17,
+    TextSize = 18,
     Font = Enum.Font.GothamBold,
     TextXAlignment = Enum.TextXAlignment.Left,
+    ZIndex = 4,
     Parent = Header
 })
 
 local PageSubtitle = Create("TextLabel", {
-    Size = UDim2.new(1, -115, 0, 18),
-    Position = UDim2.fromOffset(20, 37),
+    Size = UDim2.new(1, -210, 0, 18),
+    Position = UDim2.fromOffset(22, 42),
     BackgroundTransparency = 1,
     Text = "Configure automatic aura rolling",
     TextColor3 = COLORS.Muted,
     TextSize = 10,
     Font = Enum.Font.Gotham,
     TextXAlignment = Enum.TextXAlignment.Left,
+    ZIndex = 4,
     Parent = Header
+})
+
+local StatusPill = Create("Frame", {
+    Size = UDim2.fromOffset(74, 26),
+    Position = UDim2.new(1, -150, 0, 18),
+    BackgroundColor3 = COLORS.Surface2,
+    BorderSizePixel = 0,
+    ZIndex = 4,
+    Parent = Header
+})
+Corner(StatusPill, 999)
+Stroke(StatusPill, COLORS.BorderSoft, 0.20, 1)
+
+local StatusDot = Create("Frame", {
+    Size = UDim2.fromOffset(6, 6),
+    Position = UDim2.fromOffset(10, 10),
+    BackgroundColor3 = COLORS.Green,
+    BorderSizePixel = 0,
+    ZIndex = 5,
+    Parent = StatusPill
+})
+Corner(StatusDot, 999)
+
+Create("TextLabel", {
+    Size = UDim2.new(1, -23, 1, 0),
+    Position = UDim2.fromOffset(22, 0),
+    BackgroundTransparency = 1,
+    Text = "ONLINE",
+    TextColor3 = COLORS.Muted,
+    TextSize = 8,
+    Font = Enum.Font.GothamBold,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    ZIndex = 5,
+    Parent = StatusPill
 })
 
 local MinimizeButton = Create("TextButton", {
-    Size = UDim2.fromOffset(28, 28),
+    Size = UDim2.fromOffset(30, 30),
     Position = UDim2.new(1, -70, 0, 16),
-    BackgroundColor3 = COLORS.Surface3,
+    BackgroundColor3 = COLORS.Surface2,
     BorderSizePixel = 0,
-    Text = "—",
+    Text = "−",
     TextColor3 = COLORS.Muted,
-    TextSize = 14,
+    TextSize = 15,
     Font = Enum.Font.GothamBold,
     AutoButtonColor = false,
+    ZIndex = 4,
     Parent = Header
 })
-Corner(MinimizeButton, 7)
-AddHover(MinimizeButton, COLORS.Surface3, Color3.fromRGB(42, 34, 58))
+Corner(MinimizeButton, 9)
+Stroke(MinimizeButton, COLORS.BorderSoft, 0.25, 1)
+AddHover(MinimizeButton, COLORS.Surface2, COLORS.SurfaceHover)
 
 local CloseButton = Create("TextButton", {
-    Size = UDim2.fromOffset(28, 28),
-    Position = UDim2.new(1, -36, 0, 16),
-    BackgroundColor3 = COLORS.Surface3,
+    Size = UDim2.fromOffset(30, 30),
+    Position = UDim2.new(1, -34, 0, 16),
+    BackgroundColor3 = COLORS.Surface2,
     BorderSizePixel = 0,
     Text = "×",
     TextColor3 = COLORS.Muted,
     TextSize = 16,
     Font = Enum.Font.GothamBold,
     AutoButtonColor = false,
+    ZIndex = 4,
     Parent = Header
 })
-Corner(CloseButton, 7)
-AddHover(CloseButton, COLORS.Surface3, Color3.fromRGB(72, 31, 46))
+Corner(CloseButton, 9)
+Stroke(CloseButton, COLORS.BorderSoft, 0.25, 1)
+AddHover(CloseButton, COLORS.Surface2, Color3.fromRGB(54, 28, 37))
+
+local HeaderDivider = Create("Frame", {
+    Size = UDim2.new(1, -38, 0, 1),
+    Position = UDim2.fromOffset(19, 72),
+    BackgroundColor3 = COLORS.BorderSoft,
+    BackgroundTransparency = 0.30,
+    BorderSizePixel = 0,
+    ZIndex = 3,
+    Parent = Header
+})
 
 local Pages = Create("Frame", {
     Name = "Pages",
-    Size = UDim2.new(1, -28, 1, -78),
-    Position = UDim2.fromOffset(14, 66),
+    Size = UDim2.new(1, -32, 1, -94),
+    Position = UDim2.fromOffset(16, 82),
     BackgroundTransparency = 1,
+    ZIndex = 2,
     Parent = Content
 })
 
@@ -445,15 +603,17 @@ local function CreatePage(name)
         Size = UDim2.fromScale(1, 1),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
-        ScrollBarThickness = 3,
-        ScrollBarImageColor3 = COLORS.Purple,
+        ScrollBarThickness = 2,
+        ScrollBarImageColor3 = COLORS.PurpleLight,
+        ScrollBarImageTransparency = 0.28,
         CanvasSize = UDim2.fromOffset(0, 0),
         AutomaticCanvasSize = Enum.AutomaticSize.Y,
         Visible = false,
+        ZIndex = 2,
         Parent = Pages
     })
 
-    Padding(page, 4, 8, 4, 12)
+    Padding(page, 2, 8, 2, 12)
 
     local layout = Instance.new("UIListLayout")
     layout.FillDirection = Enum.FillDirection.Vertical
@@ -479,38 +639,49 @@ local function CreateCard(parent, height, layoutOrder)
         BackgroundColor3 = COLORS.Surface2,
         BorderSizePixel = 0,
         LayoutOrder = layoutOrder or 0,
+        ZIndex = 2,
         Parent = parent
     })
 
-    Corner(card, 10)
-    Stroke(card, COLORS.Border, 0.48, 1)
+    Corner(card, 14)
+    Stroke(card, COLORS.BorderSoft, 0.18, 1)
+
+    local gradient = Instance.new("UIGradient")
+    gradient.Rotation = 90
+    gradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(20, 21, 30)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(16, 17, 24))
+    })
+    gradient.Parent = card
 
     return card
 end
 
 local function CreateSectionHeader(parent, title, description)
     Create("TextLabel", {
-        Size = UDim2.new(1, -24, 0, 21),
-        Position = UDim2.fromOffset(12, 10),
+        Size = UDim2.new(1, -30, 0, 22),
+        Position = UDim2.fromOffset(15, 12),
         BackgroundTransparency = 1,
         Text = title,
         TextColor3 = COLORS.Text,
         TextSize = 12,
         Font = Enum.Font.GothamBold,
         TextXAlignment = Enum.TextXAlignment.Left,
+        ZIndex = 3,
         Parent = parent
     })
 
     if description then
         Create("TextLabel", {
-            Size = UDim2.new(1, -24, 0, 16),
-            Position = UDim2.fromOffset(12, 31),
+            Size = UDim2.new(1, -30, 0, 16),
+            Position = UDim2.fromOffset(15, 33),
             BackgroundTransparency = 1,
             Text = description,
             TextColor3 = COLORS.Muted,
             TextSize = 9,
             Font = Enum.Font.Gotham,
             TextXAlignment = Enum.TextXAlignment.Left,
+            ZIndex = 3,
             Parent = parent
         })
     end
@@ -520,63 +691,72 @@ local function CreateSwitch(parent, text, description, y, defaultValue, callback
     local state = defaultValue == true
 
     local holder = Create("Frame", {
-        Size = UDim2.new(1, -24, 0, 48),
-        Position = UDim2.fromOffset(12, y),
-        BackgroundTransparency = 1,
+        Size = UDim2.new(1, -30, 0, 42),
+        Position = UDim2.fromOffset(15, y),
+        BackgroundColor3 = Color3.fromRGB(13, 14, 20),
+        BorderSizePixel = 0,
+        ZIndex = 3,
         Parent = parent
     })
+    Corner(holder, 10)
+    Stroke(holder, COLORS.BorderSoft, 0.44, 1)
 
     Create("TextLabel", {
-        Size = UDim2.new(1, -72, 0, 20),
+        Size = UDim2.new(1, -78, 0, 18),
+        Position = UDim2.fromOffset(11, 5),
         BackgroundTransparency = 1,
         Text = text,
         TextColor3 = COLORS.Text,
-        TextSize = 11,
+        TextSize = 10,
         Font = Enum.Font.GothamMedium,
         TextXAlignment = Enum.TextXAlignment.Left,
+        ZIndex = 4,
         Parent = holder
     })
 
     Create("TextLabel", {
-        Size = UDim2.new(1, -72, 0, 17),
-        Position = UDim2.fromOffset(0, 21),
+        Size = UDim2.new(1, -78, 0, 14),
+        Position = UDim2.fromOffset(11, 22),
         BackgroundTransparency = 1,
         Text = description or "",
-        TextColor3 = COLORS.Muted,
-        TextSize = 9,
+        TextColor3 = COLORS.Dim,
+        TextSize = 8,
         Font = Enum.Font.Gotham,
         TextXAlignment = Enum.TextXAlignment.Left,
+        ZIndex = 4,
         Parent = holder
     })
 
     local switch = Create("TextButton", {
-        Size = UDim2.fromOffset(42, 22),
-        Position = UDim2.new(1, -46, 0, 9),
-        BackgroundColor3 = state and COLORS.Purple or Color3.fromRGB(48, 43, 58),
+        Size = UDim2.fromOffset(40, 22),
+        Position = UDim2.new(1, -51, 0, 10),
+        BackgroundColor3 = state and COLORS.Purple or Color3.fromRGB(38, 40, 51),
         BorderSizePixel = 0,
         Text = "",
         AutoButtonColor = false,
+        ZIndex = 4,
         Parent = holder
     })
     Corner(switch, 999)
 
     local circle = Create("Frame", {
         Size = UDim2.fromOffset(16, 16),
-        Position = state and UDim2.fromOffset(23, 3) or UDim2.fromOffset(3, 3),
-        BackgroundColor3 = Color3.fromRGB(248, 246, 251),
+        Position = state and UDim2.fromOffset(21, 3) or UDim2.fromOffset(3, 3),
+        BackgroundColor3 = Color3.fromRGB(249, 249, 252),
         BorderSizePixel = 0,
+        ZIndex = 5,
         Parent = switch
     })
     Corner(circle, 999)
 
     local function render()
         Tween(switch, {
-            BackgroundColor3 = state and COLORS.Purple or Color3.fromRGB(48, 43, 58)
-        })
+            BackgroundColor3 = state and COLORS.Purple or Color3.fromRGB(38, 40, 51)
+        }, 0.16)
 
         Tween(circle, {
-            Position = state and UDim2.fromOffset(23, 3) or UDim2.fromOffset(3, 3)
-        })
+            Position = state and UDim2.fromOffset(21, 3) or UDim2.fromOffset(3, 3)
+        }, 0.16)
     end
 
     switch.MouseButton1Click:Connect(function()
@@ -605,8 +785,8 @@ end
 
 local function CreateActionButton(parent, text, y, widthScale, callback)
     local button = Create("TextButton", {
-        Size = UDim2.new(widthScale or 1, widthScale == 1 and -24 or -6, 0, 38),
-        Position = UDim2.fromOffset(12, y),
+        Size = UDim2.new(widthScale or 1, widthScale == 1 and -30 or -8, 0, 40),
+        Position = UDim2.fromOffset(15, y),
         BackgroundColor3 = COLORS.Purple,
         BorderSizePixel = 0,
         Text = text,
@@ -614,11 +794,13 @@ local function CreateActionButton(parent, text, y, widthScale, callback)
         TextSize = 10,
         Font = Enum.Font.GothamBold,
         AutoButtonColor = false,
+        ZIndex = 3,
         Parent = parent
     })
 
-    Corner(button, 8)
-    AddHover(button, COLORS.Purple, Color3.fromRGB(154, 103, 255))
+    Corner(button, 10)
+    Stroke(button, COLORS.PurpleLight, 0.62, 1)
+    AddHover(button, COLORS.Purple, Color3.fromRGB(140, 109, 255))
 
     if callback then
         button.MouseButton1Click:Connect(callback)
@@ -636,92 +818,101 @@ local CurrentTab = "Aura"
 
 local function CreateNavButton(id, icon, text, order)
     local button = Create("TextButton", {
-        Size = UDim2.new(1, 0, 0, 44),
-        BackgroundColor3 = COLORS.Surface2,
+        Size = UDim2.new(1, 0, 0, 45),
+        BackgroundColor3 = COLORS.Surface,
+        BackgroundTransparency = 1,
         BorderSizePixel = 0,
         Text = "",
         AutoButtonColor = false,
         LayoutOrder = order,
+        ZIndex = 3,
         Parent = Navigation
     })
-    Corner(button, 10)
-    Stroke(button, COLORS.Border, 0.78, 1)
+    Corner(button, 11)
 
     local activeFill = Create("Frame", {
         Name = "ActiveFill",
-        Size = UDim2.new(1, 0, 1, 0),
+        Size = UDim2.fromScale(1, 1),
         BackgroundColor3 = COLORS.Surface3,
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
+        ZIndex = 3,
         Parent = button
     })
-    Corner(activeFill, 10)
+    Corner(activeFill, 11)
+    Stroke(activeFill, COLORS.BorderSoft, 0.32, 1)
 
     local activeGradient = Instance.new("UIGradient")
+    activeGradient.Rotation = 12
     activeGradient.Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0.00, Color3.fromRGB(115, 72, 235)),
-        ColorSequenceKeypoint.new(0.55, Color3.fromRGB(149, 87, 255)),
-        ColorSequenceKeypoint.new(1.00, Color3.fromRGB(99, 132, 255))
+        ColorSequenceKeypoint.new(0.00, Color3.fromRGB(79, 59, 144)),
+        ColorSequenceKeypoint.new(0.50, Color3.fromRGB(48, 39, 78)),
+        ColorSequenceKeypoint.new(1.00, Color3.fromRGB(31, 38, 67))
     })
     activeGradient.Transparency = NumberSequence.new({
-        NumberSequenceKeypoint.new(0.00, 0.84),
-        NumberSequenceKeypoint.new(1.00, 0.88)
+        NumberSequenceKeypoint.new(0.00, 0.28),
+        NumberSequenceKeypoint.new(1.00, 0.50)
     })
     activeGradient.Parent = activeFill
 
     local indicator = Create("Frame", {
-        Size = UDim2.fromOffset(3, 24),
-        Position = UDim2.fromOffset(4, 10),
+        Size = UDim2.fromOffset(3, 21),
+        Position = UDim2.fromOffset(1, 12),
         BackgroundColor3 = COLORS.PurpleLight,
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
+        ZIndex = 5,
         Parent = button
     })
     Corner(indicator, 999)
 
     local iconBack = Create("Frame", {
-        Size = UDim2.fromOffset(28, 28),
-        Position = UDim2.fromOffset(14, 8),
+        Size = UDim2.fromOffset(29, 29),
+        Position = UDim2.fromOffset(10, 8),
         BackgroundColor3 = COLORS.Surface3,
+        BackgroundTransparency = 0.28,
         BorderSizePixel = 0,
+        ZIndex = 4,
         Parent = button,
         Name = "IconBack"
     })
-    Corner(iconBack, 8)
+    Corner(iconBack, 9)
 
     Create("TextLabel", {
         Size = UDim2.fromScale(1, 1),
         BackgroundTransparency = 1,
         Text = icon,
         TextColor3 = COLORS.Muted,
-        TextSize = 13,
+        TextSize = 12,
         Font = Enum.Font.GothamBold,
+        ZIndex = 5,
         Parent = iconBack,
         Name = "Icon"
     })
 
     Create("TextLabel", {
-        Size = UDim2.new(1, -64, 1, 0),
-        Position = UDim2.fromOffset(54, 0),
+        Size = UDim2.new(1, -58, 1, 0),
+        Position = UDim2.fromOffset(49, 0),
         BackgroundTransparency = 1,
         Text = text,
         TextColor3 = COLORS.Muted,
-        TextSize = 11,
+        TextSize = 10,
         Font = Enum.Font.GothamMedium,
         TextXAlignment = Enum.TextXAlignment.Left,
+        ZIndex = 5,
         Parent = button,
         Name = "Label"
     })
 
     button.MouseEnter:Connect(function()
         if CurrentTab ~= id then
-            Tween(button, {BackgroundColor3 = Color3.fromRGB(26, 22, 37)}, 0.12)
+            Tween(button, {BackgroundTransparency = 0.36}, 0.12)
         end
     end)
 
     button.MouseLeave:Connect(function()
         if CurrentTab ~= id then
-            Tween(button, {BackgroundColor3 = COLORS.Surface2}, 0.12)
+            Tween(button, {BackgroundTransparency = 1}, 0.12)
         end
     end)
 
@@ -735,10 +926,10 @@ local function CreateNavButton(id, icon, text, order)
     return button
 end
 
-local AuraTab = CreateNavButton("Aura", "蚩", "Aura Roll", 1)
-local PowerTab = CreateNavButton("Power", "尤", "Power", 2)
-local HatchTab = CreateNavButton("Hatch", "星", "Auto Hatch", 3)
-local TeleportTab = CreateNavButton("Teleport", "気", "Auto-Win", 4)
+local AuraTab = CreateNavButton("Aura", "A", "Aura Roll", 1)
+local PowerTab = CreateNavButton("Power", "P", "Power", 2)
+local HatchTab = CreateNavButton("Hatch", "H", "Auto Hatch", 3)
+local TeleportTab = CreateNavButton("Teleport", "W", "Auto-Win", 4)
 
 local function SetTab(id)
     CurrentTab = id
@@ -750,25 +941,25 @@ local function SetTab(id)
 
     if id == "Aura" then
         PageTitle.Text = "Aura Roll"
-        PageSubtitle.Text = "Configure automatic aura rolling"
+        PageSubtitle.Text = "Automate rolls and stop on the rarity you want"
     elseif id == "Power" then
         PageTitle.Text = "Power Control"
-        PageSubtitle.Text = "Set mining power and visual preferences"
+        PageSubtitle.Text = "Fine-tune mining power and visual preferences"
     elseif id == "Hatch" then
         PageTitle.Text = "Auto Hatch"
-        PageSubtitle.Text = "Automatically open Frost Egg"
+        PageSubtitle.Text = "Open Frost Egg automatically with precise timing"
     else
-        PageTitle.Text = "Teleport Loop"
-        PageSubtitle.Text = "Cycle between saved positions"
+        PageTitle.Text = "Auto-Win"
+        PageSubtitle.Text = "Cycle between the configured finish positions"
     end
 
     for tabId, tab in pairs(Tabs) do
         local selected = tabId == id
         local label = tab.Button:FindFirstChild("Label")
-        local icon = tab.Button:FindFirstChild("Icon")
+        local icon = tab.IconBack and tab.IconBack:FindFirstChild("Icon")
 
         Tween(tab.Button, {
-            BackgroundColor3 = selected and Color3.fromRGB(31, 25, 43) or COLORS.Surface2
+            BackgroundTransparency = selected and 1 or 1
         })
 
         Tween(tab.Indicator, {
@@ -783,7 +974,8 @@ local function SetTab(id)
 
         if tab.IconBack then
             Tween(tab.IconBack, {
-                BackgroundColor3 = selected and Color3.fromRGB(41, 31, 59) or COLORS.Surface3
+                BackgroundColor3 = selected and Color3.fromRGB(48, 40, 72) or COLORS.Surface3,
+                BackgroundTransparency = selected and 0 or 0.28
             })
         end
 
@@ -871,8 +1063,8 @@ local PreviousAura = Create("TextButton", {
     AutoButtonColor = false,
     Parent = SelectorCard
 })
-Corner(PreviousAura, 8)
-AddHover(PreviousAura, COLORS.Surface3, Color3.fromRGB(48, 38, 66))
+Corner(PreviousAura, 10)
+AddHover(PreviousAura, COLORS.Surface3, COLORS.SurfaceHover)
 
 local SelectedAura = Create("TextLabel", {
     Size = UDim2.new(1, -112, 0, 36),
@@ -885,7 +1077,7 @@ local SelectedAura = Create("TextLabel", {
     Font = Enum.Font.GothamBold,
     Parent = SelectorCard
 })
-Corner(SelectedAura, 8)
+Corner(SelectedAura, 10)
 Stroke(SelectedAura, COLORS.Border, 0.45, 1)
 
 local NextAura = Create("TextButton", {
@@ -900,8 +1092,8 @@ local NextAura = Create("TextButton", {
     AutoButtonColor = false,
     Parent = SelectorCard
 })
-Corner(NextAura, 8)
-AddHover(NextAura, COLORS.Surface3, Color3.fromRGB(48, 38, 66))
+Corner(NextAura, 10)
+AddHover(NextAura, COLORS.Surface3, COLORS.SurfaceHover)
 
 PreviousAura.MouseButton1Click:Connect(function()
     if AutoRolling then
@@ -975,7 +1167,7 @@ local AuraButton = Create("TextButton", {
     AutoButtonColor = false,
     Parent = AuraButtonCard
 })
-Corner(AuraButton, 8)
+Corner(AuraButton, 10)
 
 local AuraButtonGradient = Instance.new("UIGradient")
 AuraButtonGradient.Color = ColorSequence.new({
@@ -1180,7 +1372,7 @@ local PowerInput = Create("TextBox", {
     TextXAlignment = Enum.TextXAlignment.Left,
     Parent = PowerCard
 })
-Corner(PowerInput, 8)
+Corner(PowerInput, 10)
 Stroke(PowerInput, COLORS.Border, 0.4, 1)
 Padding(PowerInput, 11, 11, 0, 0)
 
@@ -1196,8 +1388,8 @@ local ApplyPowerButton = Create("TextButton", {
     AutoButtonColor = false,
     Parent = PowerCard
 })
-Corner(ApplyPowerButton, 8)
-AddHover(ApplyPowerButton, COLORS.Purple, Color3.fromRGB(154, 103, 255))
+Corner(ApplyPowerButton, 10)
+AddHover(ApplyPowerButton, COLORS.Purple, Color3.fromRGB(140, 109, 255))
 
 local PowerStatus = Create("TextLabel", {
     Size = UDim2.new(1, -146, 0, 34),
@@ -1223,8 +1415,8 @@ local ResetPowerButton = Create("TextButton", {
     AutoButtonColor = false,
     Parent = PowerCard
 })
-Corner(ResetPowerButton, 8)
-AddHover(ResetPowerButton, COLORS.Surface3, Color3.fromRGB(48, 38, 66))
+Corner(ResetPowerButton, 10)
+AddHover(ResetPowerButton, COLORS.Surface3, COLORS.SurfaceHover)
 
 local function ApplyPower(value)
     value = tonumber(value)
@@ -1300,7 +1492,7 @@ for index, info in ipairs(QuickValues) do
     })
 
     Corner(button, 8)
-    AddHover(button, COLORS.Surface3, Color3.fromRGB(48, 38, 66))
+    AddHover(button, COLORS.Surface3, COLORS.SurfaceHover)
 
     button.MouseButton1Click:Connect(function()
         PowerInput.Text = tostring(info[2])
@@ -1384,7 +1576,7 @@ local EggNameLabel = Create("TextLabel", {
     TextXAlignment = Enum.TextXAlignment.Left,
     Parent = HatchInfoCard
 })
-Corner(EggNameLabel, 8)
+Corner(EggNameLabel, 10)
 Stroke(EggNameLabel, COLORS.Border, 0.45, 1)
 Padding(EggNameLabel, 10, 10, 0, 0)
 
@@ -1400,7 +1592,7 @@ local HatchModeLabel = Create("TextLabel", {
     TextXAlignment = Enum.TextXAlignment.Left,
     Parent = HatchInfoCard
 })
-Corner(HatchModeLabel, 8)
+Corner(HatchModeLabel, 10)
 Stroke(HatchModeLabel, COLORS.Border, 0.45, 1)
 Padding(HatchModeLabel, 10, 10, 0, 0)
 
@@ -1416,8 +1608,8 @@ local HatchModeButton = Create("TextButton", {
     AutoButtonColor = false,
     Parent = HatchInfoCard
 })
-Corner(HatchModeButton, 8)
-AddHover(HatchModeButton, COLORS.Surface3, Color3.fromRGB(48, 38, 66))
+Corner(HatchModeButton, 10)
+AddHover(HatchModeButton, COLORS.Surface3, COLORS.SurfaceHover)
 
 HatchModeButton.MouseButton1Click:Connect(function()
     if AutoHatching then
@@ -1446,7 +1638,7 @@ local HatchDelayInput = Create("TextBox", {
     TextXAlignment = Enum.TextXAlignment.Left,
     Parent = HatchSpeedCard
 })
-Corner(HatchDelayInput, 8)
+Corner(HatchDelayInput, 10)
 Stroke(HatchDelayInput, COLORS.Border, 0.45, 1)
 Padding(HatchDelayInput, 10, 10, 0, 0)
 
@@ -1462,8 +1654,8 @@ local HatchDelayButton = Create("TextButton", {
     AutoButtonColor = false,
     Parent = HatchSpeedCard
 })
-Corner(HatchDelayButton, 8)
-AddHover(HatchDelayButton, COLORS.Surface3, Color3.fromRGB(48, 38, 66))
+Corner(HatchDelayButton, 10)
+AddHover(HatchDelayButton, COLORS.Surface3, COLORS.SurfaceHover)
 
 local function ApplyHatchDelay()
     local value = tonumber(HatchDelayInput.Text)
@@ -1514,7 +1706,7 @@ local HatchButton = Create("TextButton", {
     AutoButtonColor = false,
     Parent = HatchButtonCard
 })
-Corner(HatchButton, 8)
+Corner(HatchButton, 10)
 
 local HatchGradient = Instance.new("UIGradient")
 HatchGradient.Color = ColorSequence.new({
@@ -1651,7 +1843,7 @@ local TeleportButton = Create("TextButton", {
     AutoButtonColor = false,
     Parent = TeleportButtonCard
 })
-Corner(TeleportButton, 8)
+Corner(TeleportButton, 10)
 
 local TeleportGradient = Instance.new("UIGradient")
 TeleportGradient.Color = ColorSequence.new({
@@ -1894,10 +2086,11 @@ MinimizeButton.MouseButton1Click:Connect(function()
 
     if minimized then
         RestoreSize = Main.Size
-        SizeConstraint.MinSize = Vector2.new(MIN_SIZE.X, 66)
+        SizeConstraint.MinSize = Vector2.new(MIN_SIZE.X, 72)
         Pages.Visible = false
         PageSubtitle.Visible = false
         Footer.Visible = false
+        FooterCard.Visible = false
         Navigation.Visible = false
         ResizeGrip.Visible = false
 
@@ -1906,7 +2099,7 @@ MinimizeButton.MouseButton1Click:Connect(function()
         end
 
         Tween(Main, {
-            Size = UDim2.fromOffset(math.max(Main.AbsoluteSize.X, MIN_SIZE.X), 66)
+            Size = UDim2.fromOffset(math.max(Main.AbsoluteSize.X, MIN_SIZE.X), 72)
         }, 0.24)
     else
         Tween(Main, {
@@ -1918,6 +2111,7 @@ MinimizeButton.MouseButton1Click:Connect(function()
                 Pages.Visible = true
                 PageSubtitle.Visible = true
                 Footer.Visible = true
+                FooterCard.Visible = true
                 Navigation.Visible = true
                 ResizeGrip.Visible = true
 
@@ -1935,6 +2129,8 @@ CloseButton.MouseButton1Click:Connect(function()
     AutoRolling = false
     AutoHatching = false
     TeleportRunning = false
+
+    Tween(Shadow, { BackgroundTransparency = 1 }, 0.16)
 
     Tween(Main, {
         BackgroundTransparency = 1,
@@ -1958,6 +2154,7 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
     if input.KeyCode == Enum.KeyCode.RightShift then
         hidden = not hidden
         Main.Visible = not hidden
+        Shadow.Visible = not hidden
     end
 end)
 
@@ -1978,20 +2175,24 @@ end)
 --============================================================
 
 local FinalSize = Main.Size
-Main.Size = UDim2.fromOffset(DEFAULT_SIZE.X - 25, DEFAULT_SIZE.Y - 20)
-Main.BackgroundTransparency = 0.18
+Main.Size = UDim2.fromOffset(DEFAULT_SIZE.X - 22, DEFAULT_SIZE.Y - 18)
+Main.BackgroundTransparency = 0.14
+Shadow.BackgroundTransparency = 0.75
 
 Tween(Main, {
     Size = FinalSize,
     BackgroundTransparency = 0
 }, 0.30)
+Tween(Shadow, {
+    BackgroundTransparency = 0.48
+}, 0.34)
 
 task.spawn(function()
     local direction = 1
     local offset = 0
 
     while ScreenGui.Parent do
-        MainGradient.Rotation = (MainGradient.Rotation + 0.22) % 360
+        MainGradient.Rotation = (MainGradient.Rotation + 0.10) % 360
 
         offset += 0.0025 * direction
 
