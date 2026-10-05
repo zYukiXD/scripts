@@ -15,9 +15,10 @@ local SpinAura = Remotes:WaitForChild("SpinAura")
 local PreviewAura = Remotes:WaitForChild("PreviewAura")
 local ConfirmAura = Remotes:WaitForChild("ConfirmAura")
 local Hatch = Remotes:WaitForChild("Hatch")
+local OpenFrame = ReplicatedStorage:WaitForChild("OpenFrame")
 
-local POSITION_1 = Vector3.new(2074, 5, 6725)
-local POSITION_2 = Vector3.new(2074, 8, 6710)
+local POSITION_1 = Vector3.new(2076, 5, 7571)
+local POSITION_2 = Vector3.new(2076, 6, 7561)
 
 local Auras = {
     "Dust",
@@ -30,7 +31,12 @@ local Auras = {
     "Celestial",
     "Void",
     "Ethereal",
-    "Astral"
+    "Astral",
+    "Abyssal",
+    "Emberveil",
+    "Frostbloom",
+    "Moonmist",
+    "Prism"
 }
 
 local LegendaryAuras = {
@@ -44,6 +50,14 @@ local MythicAuras = {
     Astral = true
 }
 
+local SecretAuras = {
+    Abyssal = true,
+    Emberveil = true,
+    Frostbloom = true,
+    Moonmist = true,
+    Prism = true
+}
+
 local selectedAuraIndex = 1
 local AutoRolling = false
 local RollCount = 0
@@ -54,7 +68,7 @@ local MaxHistory = 5
 local TeleportRunning = false
 local TeleportDelay = 1
 
-local HATCH_EGG = "Sakura Egg"
+local HATCH_EGG = "Frost Egg"
 local HatchMode = "Three"
 local AutoHatching = false
 local HatchCount = 0
@@ -288,7 +302,7 @@ local Version = Create("TextLabel", {
     Size = UDim2.new(1, -28, 0, 16),
     Position = UDim2.fromOffset(16, 42),
     BackgroundTransparency = 1,
-    Text = "utility panel  •  v3.1",
+    Text = "utility panel  •  v3.3",
     TextColor3 = COLORS.Dim,
     TextSize = 9,
     Font = Enum.Font.GothamMedium,
@@ -742,7 +756,7 @@ local function SetTab(id)
         PageSubtitle.Text = "Set mining power and visual preferences"
     elseif id == "Hatch" then
         PageTitle.Text = "Auto Hatch"
-        PageSubtitle.Text = "Automatically open Sakura Egg"
+        PageSubtitle.Text = "Automatically open Frost Egg"
     else
         PageTitle.Text = "Teleport Loop"
         PageSubtitle.Text = "Cycle between saved positions"
@@ -807,7 +821,7 @@ end)
 -- AURA PAGE
 --============================================================
 
-local StopCard = CreateCard(AuraPage, 205, 1)
+local StopCard = CreateCard(AuraPage, 253, 1)
 CreateSectionHeader(StopCard, "Stop Conditions", "Choose when automatic rolling should stop")
 
 local LegendaryToggle = CreateSwitch(
@@ -826,11 +840,19 @@ local MythicToggle = CreateSwitch(
     true
 )
 
+local SecretToggle = CreateSwitch(
+    StopCard,
+    "Secret",
+    "Abyssal, Emberveil, Frostbloom, Moonmist or Prism",
+    149,
+    true
+)
+
 local SpecificToggle = CreateSwitch(
     StopCard,
     "Specific Aura",
     "Stop when the selected aura appears",
-    149,
+    197,
     false
 )
 
@@ -1000,10 +1022,19 @@ local function RollAura()
         PreviewAura:FireServer(aura.Name)
     end)
 
-    -- Turbo mode: confirm immediately after preview.
     pcall(function()
-        ConfirmAura:FireServer()
+        OpenFrame:Fire("AurasChoice")
     end)
+
+    task.wait()
+
+    local confirmed, confirmError = pcall(function()
+        ConfirmAura:FireServer(true)
+    end)
+
+    if not confirmed then
+        return nil, "Confirm failed: " .. tostring(confirmError)
+    end
 
     return aura
 end
@@ -1023,6 +1054,10 @@ local function ShouldStop(aura)
         return true, "MYTHIC"
     end
 
+    if SecretToggle.Get() and SecretAuras[name] then
+        return true, "SECRET"
+    end
+
     return false
 end
 
@@ -1037,7 +1072,7 @@ local function StartAutoRoll()
         return
     end
 
-    if not LegendaryToggle.Get() and not MythicToggle.Get() and not SpecificToggle.Get() then
+    if not LegendaryToggle.Get() and not MythicToggle.Get() and not SecretToggle.Get() and not SpecificToggle.Get() then
         AuraStatus.Text = "NO STOP CONDITION\nEnable at least one option."
         return
     end
@@ -1335,7 +1370,7 @@ end)
 --============================================================
 
 local HatchInfoCard = CreateCard(HatchPage, 162, 1)
-CreateSectionHeader(HatchInfoCard, "Sakura Egg", "Automatic egg opening using the Hatch remote")
+CreateSectionHeader(HatchInfoCard, "Frost Egg", "Automatic egg opening using the Hatch remote")
 
 local EggNameLabel = Create("TextLabel", {
     Size = UDim2.new(1, -24, 0, 38),
@@ -1561,7 +1596,7 @@ local PositionOneLabel = Create("TextLabel", {
     Position = UDim2.fromOffset(12, 58),
     BackgroundColor3 = COLORS.Background,
     BorderSizePixel = 0,
-    Text = "POINT A\n2072.290  /  6.014  /  5918.379",
+    Text = "POINT A\n2076.000  /  5.000  /  7571.000",
     TextColor3 = COLORS.Muted,
     TextSize = 9,
     Font = Enum.Font.Code,
@@ -1576,7 +1611,7 @@ local PositionTwoLabel = Create("TextLabel", {
     Position = UDim2.fromOffset(12, 112),
     BackgroundColor3 = COLORS.Background,
     BorderSizePixel = 0,
-    Text = "POINT B\n2072.681  /  6.744  /  5913.459",
+    Text = "POINT B\n2076.000  /  6.000  /  7561.000",
     TextColor3 = COLORS.Muted,
     TextSize = 9,
     Font = Enum.Font.Code,
